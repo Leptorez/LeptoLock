@@ -1,3 +1,5 @@
+-- MADE BY LEPTOREZ ||| DISCORD: wanttoundo
+
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
@@ -8,17 +10,18 @@ local TweenService = game:GetService("TweenService")
 local LocalPlayer = Players.LocalPlayer
 local Mouse = LocalPlayer:GetMouse()
 
+-- FUNCTIONS
 local GUI_NAME = "LeptoLock"
 local Connections = {}
 local ESPObjects = {}
 local Config = {
     Enabled = false,
     FOV = 220,
-    MaxDistance = 9999,
+    MaxDistance = 500,
     Prediction = 0.135,
     Smoothness = 0.01,
     TargetPart = "Head",
-    TeamCheck = false,
+    TeamCheck = true,
     WallCheck = false,
     VisibleCheck = false,
     LockedTarget = nil,
@@ -48,13 +51,14 @@ local function addConnection(conn)
     return conn
 end
 
--- Destroy old GUI + FULL DATA RESET
+-- DESTROY + RESET
 local oldGui = CoreGui:FindFirstChild(GUI_NAME)
 if oldGui then
     disconnectAll()
     oldGui:Destroy()
 end
 
+-- FOV CIRCLE
 local FOVCircle = Drawing.new("Circle")
 FOVCircle.Radius = Config.FOV
 FOVCircle.Color = Color3.fromRGB(255, 50, 50)
@@ -63,7 +67,7 @@ FOVCircle.Filled = false
 FOVCircle.Transparency = 0.85
 FOVCircle.Visible = false
 
-
+-- ESP RISOVKI
 local function createESP(player)
     if ESPObjects[player] then return end
     local box = Drawing.new("Square")
@@ -95,6 +99,7 @@ local function removeESP(player)
     end
 end
 
+-- GUI
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = GUI_NAME
 ScreenGui.Parent = CoreGui
@@ -129,6 +134,7 @@ MainStroke.Thickness = 2.5
 MainStroke.Transparency = 0.2
 MainStroke.Parent = MainFrame
 
+-- TOP BAR
 local TopBar = Instance.new("Frame")
 TopBar.Size = UDim2.new(1, 0, 0, 70)
 TopBar.BackgroundColor3 = Color3.fromRGB(28, 28, 35)
@@ -147,6 +153,7 @@ local TopCorner = Instance.new("UICorner")
 TopCorner.CornerRadius = UDim.new(0, 18)
 TopCorner.Parent = TopBar
 
+-- TITLE
 local MoonIcon = Instance.new("TextLabel")
 MoonIcon.Size = UDim2.new(0, 40, 0, 40)
 MoonIcon.Position = UDim2.new(0, 20, 0, 15)
@@ -168,6 +175,7 @@ TitleLabel.TextSize = 28
 TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
 TitleLabel.Parent = TopBar
 
+-- GLOWING SUBTITLE
 local Subtitle = Instance.new("TextLabel")
 Subtitle.Size = UDim2.new(1, -100, 0, 25)
 Subtitle.Position = UDim2.new(0, 50, 0, 45)
@@ -191,6 +199,7 @@ SubtitleGlow.TextXAlignment = Subtitle.TextXAlignment
 SubtitleGlow.ZIndex = Subtitle.ZIndex - 1
 SubtitleGlow.Parent = TopBar
 
+-- CLOSE BUTTON
 local CloseBtn = Instance.new("TextButton")
 CloseBtn.Size = UDim2.new(0, 45, 0, 45)
 CloseBtn.Position = UDim2.new(1, -55, 0, 12.5)
@@ -205,6 +214,7 @@ local CloseCorner = Instance.new("UICorner")
 CloseCorner.CornerRadius = UDim.new(0, 14)
 CloseCorner.Parent = CloseBtn
 
+-- CONTENT
 local Content = Instance.new("ScrollingFrame")
 Content.Size = UDim2.new(1, -30, 1, -90)
 Content.Position = UDim2.new(0, 15, 0, 80)
@@ -218,6 +228,7 @@ local ContentCorner = Instance.new("UICorner")
 ContentCorner.CornerRadius = UDim.new(0, 14)
 ContentCorner.Parent = Content
 
+-- DRAG
 local dragging = false
 local dragStart, startPos
 
@@ -249,6 +260,7 @@ addConnection(UserInputService.InputEnded:Connect(function(input)
     end
 end))
 
+-- CLOSE RESET
 CloseBtn.MouseButton1Click:Connect(function()
     Config.Enabled = false
     Config.LockedTarget = nil
@@ -261,6 +273,7 @@ CloseBtn.MouseButton1Click:Connect(function()
     FOVCircle:Remove()
 end)
 
+-- UI BUILDER
 local yPos = 20
 local function addSection(title)
     local label = Instance.new("TextLabel")
@@ -385,7 +398,7 @@ local function addSlider(name, min, max, default, callback)
             local p = math.clamp((i.Position.X - slider.AbsolutePosition.X) / slider.AbsoluteSize.X, 0, 1)
             local v = min + (max - min) * p
             fill.Size = UDim2.new(p, 0, 1, 0)
-            label.Text = name .. ": " .. string.format("%.3f", v)
+            label.Text = name .. ": " .. (name == "Max Distance" and math.floor(v) or string.format("%.3f", v))
             callback(v)
         end
     end))
@@ -393,11 +406,13 @@ local function addSlider(name, min, max, default, callback)
     yPos = yPos + 90
 end
 
+-- GUI BUILD
 addSection("AIMLOCK")
-addToggle("Aimlock", Config.Enabled, function(v) Config.Enabled = v end)
+addToggle("Aimlock Enabled", Config.Enabled, function(v) Config.Enabled = v end)
 addToggle("Team Check", Config.TeamCheck, function(v) Config.TeamCheck = v end)
 addToggle("Wall Check", Config.WallCheck, function(v) Config.WallCheck = v end)
 addSlider("FOV Radius", 50, 600, Config.FOV, function(v) Config.FOV = v; FOVCircle.Radius = v end)
+addSlider("Max Distance", 100, 2000, Config.MaxDistance, function(v) Config.MaxDistance = v end)
 addSlider("Prediction", 0.05, 0.3, Config.Prediction, function(v) Config.Prediction = v end)
 addSlider("Smoothness", 0.001, 0.15, Config.Smoothness, function(v) Config.Smoothness = v end)
 
@@ -411,19 +426,39 @@ addToggle("Distance", Config.ESP.Distance, function(v) Config.ESP.Distance = v e
 
 Content.CanvasSize = UDim2.new(0, 0, 0, yPos + 40)
 
+-- UTILS
+local function isVisible(part)
+    local ray = Ray.new(Camera.CFrame.Position, (part.Position - Camera.CFrame.Position).Unit * 500)
+    local hit = Workspace:FindPartOnRayWithIgnoreList(ray, {LocalPlayer.Character, Camera})
+    return hit == part or hit and hit:IsDescendantOf(part.Parent)
+end
+
+-- === TARGET ACQUISITION
 local function getClosestTarget()
-    local closest, bestDist = nil, Config.FOV
+    local closest, bestDist = nil, math.huge
+    local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if not root then return nil end
+
     for _, player in Players:GetPlayers() do
-        if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("Head") then
+        if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("Head") and player.Character:FindFirstChild("HumanoidRootPart") then
             local hum = player.Character:FindFirstChild("Humanoid")
             if hum and hum.Health > 0 and (not Config.TeamCheck or player.Team ~= LocalPlayer.Team) then
                 local head = player.Character.Head
-                local screen, onScreen = Camera:WorldToViewportPoint(head.Position)
-                if onScreen then
-                    local dist2D = (Vector2.new(screen.X, screen.Y) - Vector2.new(Mouse.X, Mouse.Y)).Magnitude
-                    if dist2D < bestDist then
-                        bestDist = dist2D
-                        closest = player
+                local distance3D = (head.Position - root.Position).Magnitude
+                if distance3D <= Config.MaxDistance then
+                    local screen, onScreen = Camera:WorldToViewportPoint(head.Position)
+                    if onScreen then
+                        local dist2D = (Vector2.new(screen.X, screen.Y) - Vector2.new(Mouse.X, Mouse.Y)).Magnitude
+                        if dist2D < Config.FOV then
+                            local valid = true
+                            if Config.WallCheck then
+                                valid = isVisible(head)
+                            end
+                            if valid and dist2D < bestDist then
+                                bestDist = dist2D
+                                closest = player
+                            end
+                        end
                     end
                 end
             end
@@ -432,30 +467,31 @@ local function getClosestTarget()
     return closest
 end
 
+-- OPTIMIZATION LOOP
 local currentTargetPos = nil
 addConnection(RunService.Heartbeat:Connect(function()
     FOVCircle.Position = Vector2.new(Mouse.X, Mouse.Y + 36)
     FOVCircle.Visible = Config.Enabled
 
-   
+    -- AIMLOCK
     if Config.Enabled then
-        if not Config.LockedTarget or not Config.LockedTarget.Character or not Config.LockedTarget.Character:FindFirstChild("Head") then
-            Config.LockedTarget = getClosestTarget()
-        end
+        Config.LockedTarget = getClosestTarget()
 
-        if Config.LockedTarget then
+        if Config.LockedTarget and Config.LockedTarget.Character and Config.LockedTarget.Character:FindFirstChild("Head") then
             local head = Config.LockedTarget.Character.Head
             local pred = head.Position + (head.AssemblyLinearVelocity * Config.Prediction)
             currentTargetPos = currentTargetPos and currentTargetPos:lerp(pred, Config.Smoothness) or pred
             Camera.CFrame = CFrame.new(Camera.CFrame.Position, currentTargetPos)
+        else
+            currentTargetPos = nil
         end
     else
         Config.LockedTarget = nil
         currentTargetPos = nil
     end
 
-  
-   if Config.ESP.Enabled then
+    -- ESP
+    if Config.ESP.Enabled then
         for _, player in Players:GetPlayers() do
             if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
                 local root = player.Character.HumanoidRootPart
@@ -521,6 +557,7 @@ addConnection(RunService.Heartbeat:Connect(function()
     end
 end))
 
+-- KEYBINDS
 addConnection(UserInputService.InputBegan:Connect(function(input, gp)
     if gp then return end
     if input.KeyCode == Enum.KeyCode.LeftAlt then
@@ -530,9 +567,10 @@ addConnection(UserInputService.InputBegan:Connect(function(input, gp)
     end
 end))
 
+-- NOTIFICATION 
 game:GetService("StarterGui"):SetCore("SendNotification", {
-    Title = "Moon LeptoLock";
-    Text = "T = наводка в пузо | LeftAlt = інтерфейс | для жирных";
+    Title = "LeptoLock";
+    Text = "Я ЕБЛАН T - АИМЛОК | LEFT ALT - ПЕРЕКЛЮЧАТЬ ПУЗАТОЕ МЕНЮ";
     Duration = 6;
 })
 
